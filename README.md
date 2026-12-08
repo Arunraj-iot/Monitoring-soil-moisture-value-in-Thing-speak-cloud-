@@ -84,8 +84,68 @@ Prototype and build IoT systems without setting up servers or developing web sof
 ![image](https://github.com/user-attachments/assets/5beaf86c-0d5d-4b99-9c22-bb0351f487ab)
 
 # PROGRAM:
+
+```
+#include <WiFi.h>
+#include "ThingSpeak.h"
+#define Soil_Moisture 34
+
+char ssid[]="AR";
+char pass[]="12345678";
+
+WiFiClient client;
+
+unsigned long myChannelNumber = 3149574;
+const int ChannelField = 1;
+const char * myWriteAPIKey="0JH80IYAEDP9HTV3";
+const int airValue=4095;
+const int waterValue=0;
+int percentage =0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(Soil_Moisture,INPUT);
+  WiFi.mode(WIFI_STA);
+  ThingSpeak.begin(client);
+
+}
+
+void loop() {
+  {
+    if (WiFi.status()!=WL_CONNECTED)
+    {
+      Serial.print("Attempting to connect to SSID: ");
+      Serial.println(ssid);
+      while(WiFi.status()!=WL_CONNECTED)
+      {
+        WiFi.begin(ssid,pass);
+        Serial.print(".");
+        delay(5000);
+      }
+      Serial.println("\nConnected");
+    }
+    int Soil_Value = analogRead(Soil_Moisture);
+    percentage=map(Soil_Value,airValue,waterValue,0,100);
+    percentage=constrain(percentage,0,100);
+    Serial.println("Soil moisture percentage");
+    Serial.println(percentage);
+    ThingSpeak.writeField(myChannelNumber,ChannelField,percentage,myWriteAPIKey);
+    delay(5000);
+  }
+}
+
+```
 # CIRCUIT DIAGRAM:
+
+<img width="1280" height="960" alt="WhatsApp Image 2026-12-07 at 9 20 33 AM" src="https://github.com/user-attachments/assets/80b7217d-3e24-41ec-847e-5c65fe6d1dff" />
+
 # OUTPUT:
+
+<img width="1920" height="1200" alt="Screenshot 2026-11-30 090317" src="https://github.com/user-attachments/assets/0a892732-5d6c-437c-aa11-cf3173941fa8" />
+
+<img width="1917" height="1198" alt="Screenshot 2026-11-30 084629" src="https://github.com/user-attachments/assets/9c35b6a2-178f-40f8-9ff0-3773570322e5" />
+
+
 # RESULT:
 Thus the soil moisture values are updated in the Thing speak cloud using ESP32 controller.
 
